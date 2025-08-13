@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CollabSpace - Multi-Platform Collaboration</title>
+    <style>
+        :root {
+            --primary: #4A65F6;
+            --primary-light: #6A83FF;
+            --secondary: #57B8FF;
+            --text: #2D3748;
+            --text-light: #718096;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E2E8F0;
+            --success: #48BB78;
+            --warning: #ED8936;
+            --error: #F56565;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: var(--surface);
+            border-right: 1px solid var(--border);
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .workspace-selector {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .workspace-selector select {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            background-color: var(--surface);
+            color: var(--text);
+        }
+
+        .sidebar-nav {
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section h2 {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            margin-bottom: 0.25rem;
+            transition: background-color 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(74, 101, 246, 0.1);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .nav-item.active .nav-icon {
+            color: white;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--text-light);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            overflow: hidden;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--surface);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toolbar-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .tool-button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .tool-button:hover {
+            background-color: var(--primary-light);
+        }
+
+        .button-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .messages-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--border);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .message-content {
+            flex-grow: 1;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .message-user {
+            font-weight: 600;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .message-text {
+            margin-bottom: 0.5rem;
+        }
+
+        .message-attachments {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .attachment {
+            max-width: 200px;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .attachment img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Side Panel */
+        .side-panel {
+            border-left: 1px solid var(--border);
+            padding-left: 1.5rem;
+        }
+
+        .panel-section {
+            margin-bottom: 2rem;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--text-light);
+        }
+
+        /* Files */
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .file-item:hover {
+            background-color: rgba(74, 101, 246, 0.1);
+        }
+
+        .file-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--text-light);
+        }
+
+        .file-info {
+            flex-grow: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .file-meta {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        /* Calendar */
+        .calendar-day {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar-date {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .event-item {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            background-color: rgba(74, 101, 246, 0.1);
+            cursor: pointer;
+        }
+
+        .event-time {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-bottom: 0.25rem;
+        }
+
+        .event-title {
+            font-weight: 500;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            background-color: var(--surface);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .message-input {
+            flex-grow: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            resize: none;
+            min-height: 50px;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .send-button {
+            width: 50px;
+            height: 50px;
+            border-radius: 0.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .send-button:hover {
+            background-color: var(--primary-light);
+        }
+
+        .send-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Collaborators */
+        .collaborator-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .collaborator-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .collaborator-item:hover {
+            background-color: rgba(74, 101, 246, 0.1);
+        }
+
+        .collaborator-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--border);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .collaborator-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .collaborator-name {
+            font-weight: 500;
+        }
+
+        .collaborator-status {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background-color: var(--surface);
+            border-radius: 0.5rem;
+            width: 600px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .modal-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        /* Document Editor */
+        .document-editor {
+            min-height: 300px;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+        }
+
+        /* Video Call */
+        .video-call-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .video-participant {
+            aspect-ratio: 16/9;
+            background-color: var(--background);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .video-participant video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .participant-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 0.75rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .participant-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--border);
+        }
+
+        .call-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .call-button {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .call-button:hover {
+            transform: scale(1.1);
+        }
+
+        .button-mute {
+            background-color: var(--surface);
+            color: var(--text);
+        }
+
+        .button-end {
+            background-color: var(--error);
+            color: white;
+        }
+
+        /* Responsiveness */
+        @media (max-width: 1024px) {
+            body {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .chat-area {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                border-left: none;
+                padding-left: 0;
+                border-top: 1px solid var(--border);
+                padding-top: 1.5rem;
+            }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Chat functionality
+            const messageInput = document.querySelector('.message-input');
+            const sendButton = document.querySelector('.send-button');
+            
+            sendButton.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                if (message) {
+                    addMessage(message);
+                    messageInput.value = '';
+                }
+            }
+            
+            function addMessage(text, isCurrentUser = true) {
+                const messagesContainer = document.querySelector('.messages-container');
+                const now = new Date();
+                const time = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message';
+                
+                const avatarDiv = document.createElement('div');
+                avatarDiv.className = 'message-avatar';
+                avatarDiv.innerHTML = `
+                    <img src="https://placehold.co/100x100" alt="${isCurrentUser ? 'Your profile picture' : 'Team member profile picture'}" />
+                `;
+                
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                contentDiv.innerHTML = `
+                    <div class="message-header">
+                        <span class="message-user">${isCurrentUser ? 'You' : 'Alex Johnson'}</span>
+                        <span class="message-time">${time}</span>
+                    </div>
+                    <div class="message-text">${text}</div>
+                `;
+                
+                messageDiv.appendChild(avatarDiv);
+                messageDiv.appendChild(contentDiv);
+                messagesContainer.appendChild(messageDiv);
+                
+                // Scroll to bottom
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                
+                // Simulate reply after 1-3 seconds
+                if (Math.random() > 0.5) {
+                    setTimeout(() => {
+                        const replies = [
+                            "Got it! I'll review the document and share feedback.",
+                            "That timeline works for me. Should we schedule a follow-up meeting?",
+                            "I've added the changes you requested to the shared doc.",
+                            "Can we discuss this in our 3pm call?"
+                        ];
+                        const reply = replies[Math.floor(Math.random() * replies.length)];
+                        addMessage(reply, false);
+                    }, 1000 + Math.random() * 2000);
+                }
+            }
+            
+            // Modals
+            const modals = {
+                document: document.querySelector('.modal-overlay.document'),
+                videoCall: document.querySelector('.modal-overlay.video-call'),
+                schedule: document.querySelector('.modal-overlay.schedule')
+            };
+            
+            const openModalButtons = {
+                document: document.querySelector('.tool-button[data-modal="document"]'),
+                videoCall: document.querySelector('.tool-button[data-modal="video-call"]'),
+                schedule: document.querySelector('.tool-button[data-modal="schedule"]')
+            };
+            
+            const closeButtons = document.querySelectorAll('.modal-close');
+            
+            // Open modals
+            Object.entries(openModalButtons).forEach(([key, button]) => {
+                if (button) {
+                    button.addEventListener('click', () => {
+                        modals[key].classList.add('active');
+                    });
+                }
+            });
+            
+            // Close modals
+            closeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    button.closest('.modal-overlay').classList.remove('active');
+                });
+            });
+            
+            // Close modals when clicking outside
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                    }
+                });
+            });
+            
+            // Initialize with some sample messages
+            setTimeout(() => {
+                addMessage("Hi team! I've shared the project brief document for us to review.", false);
+                setTimeout(() => {
+                    addMessage("I'll take a look right now. Should we focus on any particular sections?", true);
+                    setTimeout(() => {
+                        addMessage("Yes, particularly the timeline section. The client wants us to accelerate phase 2.", false);
+                    }, 1000);
+                }, 1000);
+            }, 500);
+            
+            // Initialize calendar with today's date
+            const today = new Date();
+            const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            const calendarDay = document.querySelector('.calendar-day');
+            const calendarDate = document.querySelector('.calendar-date');
+            
+            if (calendarDay && calendarDate) {
+                calendarDay.textContent = today.getDate();
+                calendarDate.textContent = `${dayNames[today.getDay()]}, ${monthNames[today.getMonth()]} ${today.getFullYear()}`;
+            }
+            
+            // Sample files and collaborators
+            const files = [
+                { name: 'Project Brief.docx', type: 'word', modified: '2 hours ago', size: '1.2 MB' },
+                { name: 'Financials_Q3.xlsx', type: 'excel', modified: 'Yesterday', size: '2.8 MB' },
+                { name: 'Presentation Deck.pptx', type: 'powerpoint', modified: '3 days ago', size: '4.5 MB' },
+                { name: 'Marketing Plan.pdf', type: 'pdf', modified: '1 week ago', size: '3.1 MB' }
+            ];
+            
+            const collaborators = [
+                { name: 'Alex Johnson', status: 'online', avatar: 'https://placehold.co/100x100' },
+                { name: 'Maria Garcia', status: 'online', avatar: 'https://placehold.co/100x100' },
+                { name: 'David Kim', status: 'offline', avatar: 'https://placehold.co/100x100' },
+                { name: 'Sarah Miller', status: 'away', avatar: 'https://placehold.co/100x100' }
+            ];
+            
+            function renderFiles() {
+                const fileList = document.querySelector('.file-list');
+                if (!fileList) return;
+                
+                fileList.innerHTML = '';
+                
+                files.forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    
+                    const fileIcon = document.createElement('div');
+                    fileIcon.className = 'file-icon';
+                    fileIcon.innerHTML = getIconForFileType(file.type);
+                    
+                    const fileInfo = document.createElement('div');
+                    fileInfo.className = 'file-info';
+                    fileInfo.innerHTML = `
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-meta">${file.modified} · ${file.size}</div>
+                    `;
+                    
+                    fileItem.appendChild(fileIcon);
+                    fileItem.appendChild(fileInfo);
+                    fileList.appendChild(fileItem);
+                });
+            }
+            
+            function renderCollaborators() {
+                const collaboratorList = document.querySelector('.collaborator-list');
+                if (!collaboratorList) return;
+                
+                collaboratorList.innerHTML = '';
+                
+                collaborators.forEach(collaborator => {
+                    const collaboratorItem = document.createElement('div');
+                    collaboratorItem.className = 'collaborator-item';
+                    
+                    const collaboratorAvatar = document.createElement('div');
+                    collaboratorAvatar.className = 'collaborator-avatar';
+                    collaboratorAvatar.innerHTML = `
+                        <img src="${collaborator.avatar}" alt="Profile picture of ${collaborator.name}" />
+                    `;
+                    
+                    const collaboratorInfo = document.createElement('div');
+                    collaboratorInfo.className = 'collaborator-info';
+                    collaboratorInfo.innerHTML = `
+                        <div class="collaborator-name">${collaborator.name}</div>
+                        <div class="collaborator-status">${collaborator.status}</div>
+                    `;
+                    
+                    collaboratorItem.appendChild(collaboratorAvatar);
+                    collaboratorItem.appendChild(collaboratorInfo);
+                    collaboratorList.appendChild(collaboratorItem);
+                });
+            }
+            
+            function getIconForFileType(type) {
+                const icons = {
+                    word: `<svg viewBox="0 0 24 24"><path d="M20,2H4C2.9,2,2,2.9,2,4v16c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V4C22,2.9,21.1,2,20,2z M19,17h-1.5v1.5h-13 V7H19V17z M9.3,8.8h2.8v6.7h1.5V8.8H16L13.2,6L9.3,8.8z"/></svg>`,
+                    excel: `<svg viewBox="0 0 24 24"><path d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M16.3,16.1h-2.7l-1-1.2l-1,1.2H8.9l1.8-2.6 L9,11.4h2.7l1,1.3l1-1.3h2.7l-1.8,2.6L16.3,16.1z M14,9V3.5L18.5,9H14z"/></svg>`,
+                    powerpoint: `<svg viewBox="0 0 24 24"><path d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M12,18c0,1.7-1.3,3-3,3s-3-1.3-3-3 s1.3-3,3-3c0.2,0,0.4,0,0.6,0.1L11,14H8v5h1v-3.3l1.2-1.3C10.2,14.9,10,15.4,10,16C10,17.1,10.9,18,12,18z M16,12v7h1v-7H16z M14,9V3.5 L18.5,9H14z"/></svg>`,
+                    pdf: `<svg viewBox="0 0 24 24"><path d="M8.5,11.5H11v-6H8.5V11.5z M19,20H5V4h7v5h5v1.5h-3.5v6h3.5v1.5h-3.5v6H19z M11,13.5H8.5v6H11V13.5z M14.5,13.5H13v6h1.5V13.5z"/></svg>`
+                };
+                
+                return icons[type] || `<svg viewBox="0 0 24 24"><path d="M6,2h8l6,6v12c0,1.1-0.9,2-2,2H6c-1.1,0-2-0.9-2-2V4C4,2.9,4.9,2,6,2z M13,3.5V8h4.5L13,3.5z M8.5,11.5h2v6h-2V11.5z M15.5,11.5h2v6h-2V11.5z M12,11.5h2v6h-2V11.5z"/></svg>`;
+            }
+            
+            renderFiles();
+            renderCollaborators();
+            
+            // Video call simulation
+            const videoCallModal = modals.videoCall;
+            const startCallButton = document.querySelector('.tool-button[data-modal="video-call"]');
+            const endCallButton = document.querySelector('.button-end');
+            
+            if (endCallButton) {
+                endCallButton.addEventListener('click', () => {
+                    videoCallModal.classList.remove('active');
+                });
+            }
+            
+            // Responsive navigation toggle
+            const navToggle = document.createElement('button');
+            navToggle.className = 'nav-toggle';
+            navToggle.style.display = 'none';
+            navToggle.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                </svg>
+            `;
+            
+            document.body.appendChild(navToggle);
+            
+            function checkResponsive() {
+                if (window.innerWidth <= 1024) {
+                    navToggle.style.display = 'block';
+                } else {
+                    navToggle.style.display = 'none';
+                    document.querySelector('.sidebar').style.display = 'grid';
+                }
+            }
+            
+            window.addEventListener('resize', checkResponsive);
+            checkResponsive();
+            
+            navToggle.addEventListener('click', () => {
+                const sidebar = document.querySelector('.sidebar');
+                sidebar.style.display = sidebar.style.display === 'grid' ? 'none' : 'grid';
+            });
+        });
+    </script>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M12,2 A10,10 0 0,1 22,12 A10,10 0 0,1 12,22 A10,10 0 0,1 2,12 A10,10 0 0,1 12,2 M8,17L16,12L8,7V17Z"/>
+            </svg>
+            <h1>CollabSpace</h1>
+        </div>
+        
+        <div class="workspace-selector">
+            <select>
+                <option>Project Aurora</option>
+                <option>Marketing Team</option>
+                <option>Product Development</option>
+            </select>
+        </div>
+        
+        <div class="sidebar-nav">
+            <div class="nav-section">
+                <h2>Collaboration</h2>
+                <div class="nav-item active">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M20,2H4C2.9,2,2,2.9,2,4v12c0,1.1,0.9,2,2,2h4v3c0,0.6,0.4,1,1,1h0.3c0.2,0,0.5-0.1,0.7-0.3l3.7-3.7 H20c1.1,0,2-0.9,2-2V4C22,2.9,21.1,2,20,2z M20,16h-9.2L9,18.2V16H4V4h16V16z"/>
+                    </svg>
+                    <span>Messages</span>
+                </div>
+                <div class="nav-item">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M12,3c4.97,0,9,3.185,9,7.115c0,3.833-4.82,8.122-8.996,8.816L12,21v-1.068 c4.755-0.555,8.453-3.78,8.945-7.088c0.043-0.361,0.055-0.724,0.055-1.084C21,6.257,16.5,4,12,4C7.5,4,3,6.257,3,10.115 c0,0.36,0.011,0.723,0.055,1.084C3.547,14.547,7.245,17.772,12,18.327V19l-0.004-0.069C7.82,18.237,3,13.948,3,10.115 C3,6.185,7.03,3,12,3z M12,5c1.1,0,2,0.9,2,2s-0.9,2-2,2s-2-0.9-2-2S10.9,5,12,5z M7,9c1.1,0,2,0.9,2,2s-0.9,2-2,2 s-2-0.9-2-2S5.9,9,7,9z M17,9c1.1,0,2,0.9,2,2s-0.9,2-2,2s-2-0.9-2-2S15.9,9,17,9z"/>
+                    </svg>
+                    <span>Team Members</span>
+                </div>
+                <div class="nav-item">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M18,20H6V4h7v5h5V20z M17.2,12 c-0.3-0.1-0.6-0.1-0.9-0.2c0,0-0.1,0-0.1,0c-0.3-0.1-0.5-0.1-0.8-0.2c-0.5-0.1-1,0-1.5,0.2c-0.4,0.2-0.7,0.4-0.9,0.7 C13.4,12.3,13.3,12.5,13.3,12.8c0,0.6,0.3,1.2,0.9,1.8v0c0.7,0.6,1.2,1.3,1.4,2c0.2,0.3,0.2,0.6,0.2,0.9v0c0.1,0.4-0.1,0.8-0.4,1 c-0.3,0.3-0.7,0.4-1.1,0.4c-0.9,0-1.5-0.3-1.9-0.8c-0.3-0.4-0.6-0.9-0.8-1.5l-0.9-0.3c0.1,0.3,0.2,0.7,0.3,1 c0.2,0.5,0.5,1.1,0.9,1.5c0.4,0.5,1.1,0.9,1.9,1.2c0.8,0.3,1.6,0.4,2.4,0.4c0.5,0,1-0.1,1.5-0.2c0.5-0.1,0.9-0.3,1.3-0.6 c0.3-0.3,0.6-0.7,0.8-1.1c0.2-0.4,0.3-0.9,0.3-1.3c0-0.7-0.2-1.2-0.5-1.7c-0.3-0.5-0.8-1-1.5-1.5V12z M16,12.2 c0.5,0.2,0.9,0.5,1.2,0.8c0.3,0.3,0.4,0.7,0.4,1.1c0,0.3-0.1,0.6-0.3,0.9c-0.2,0.2-0.5,0.4-0.8,0.5c-0.6,0.2-1.3,0.1-1.8-0.3 c-0.2-0.2-0.4-0.4-0.6-0.6c0,0,0-0.1,0-0.1c-0.5-0.7-0.8-1.2-0.8-1.6c0-0.4,0.4-0.8,0.8-0.8c0.3,0,0.5,0.1,0.7,0.3 C15.4,12.1,15.7,12.2,16,12.2z"/>
+                    </svg>
+                    <span>Documents</span>
+                </div>
+                <div class="nav-item">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M19,3H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V5C21,3.9,20.1,3,19,3z M19,19H5V5h14V19z M12,7v10l-5-5L12,7z M16,12l-5,5V7L16,12z"/>
+                    </svg>
+                    <span>Video Meetings</span>
+                </div>
+                <div class="nav-item">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M19,4h-1V2h-2v2H8V2H6v2H5C3.9,4,3,4.9,3,6v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V6C21,4.9,20.1,4,19,4z M19,20H5V10h14 V20z M19,8H5V6h14V8z M9,14H7v-2h2V14z M13,14h-2v-2h2V14z M17,14h-2v-2h2V14z M9,18H7v-2h2V18z M13,18h-2v-2h2V18z M17,18h-2v-2 h2V18z"/>
+                    </svg>
+                    <span>Calendar</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <h2>Tools</h2>
+                <div class="nav-item">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M19,3H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V5C21,3.9,20.1,3,19,3z M19,19H5V5h14V19z M17.6,8.8 c0,0.4-0.2,0.8-0.4,1.1c-0.3,0.3-0.9,0.6-1.5,0.8c0.6,0.2,1.1,0.5,1.5,0.9c0.3,0.3,0.5,0.7,0.5,1.2c0,0.5-0.2,1-0.6,1.4 s-0.9,0.6-1.6,0.6c-0.6,0-1.1-0.2-1.5-0.5c-0.4-0.3-0.6-0.8-0.6-1.3h0.9c0,0.3,0.1,0.5,0.3,0.7c0.2,0.2,0.5,0.3,0.9,0.3 c0.4,0,0.7-0.1,0.9-0.3c0.2-0.2,0.3-0.4,0.3-0.7c0-0.3-0.1-0.5-0.2-0.7c-0.1-0.2-0.3-0.3-0.5-0.4l-0.9-0.4 C13.5,11.6,13,11.1,13,10.3c0-0.5,0.2-0.9,0.5-1.2c0.3-0.3,0.8-0.5,1.4-0.5c0.6,0,1.1,0.2,1.4,0.5c0.3,0.3,0.5,0.8,0.5,1.2H17.6 L17.6,8.8z M10.5,14.5l-4-6h1.7l3.3,5l3.2-5h1.6l-4,6h-1.8V14.5z"/>
+                    </svg>
+                    <span>Analytics</span>
+                </div>
+                <div class="nav-item">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M12,2C6.5,2,2,6.5,2,12s4.5,10,10,10s10-4.5,10-10S17.5,2,12,2z M12,20c-4.4,0-8-3.6-8-8s3.6-8,8-8s8,3.6,8,8 S16.4,20,12,20z M12.5,7v5.2l3.5,2.1l-0.7,1.2l-4.3-2.6V7H12.5z"/>
+                    </svg>
+                    <span>Time Tracking</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <h2>Settings</h2>
+                <div class="nav-item">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M12,15.5c1.7,0,3-1.3,3-3s-1.3-3-3-3s-3,1.3-3,3S10.3,15.5,12,15.5z M19,3H5C3.9,3,3,3.9,3,5v14 c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V5C21,3.9,20.1,3,19,3z M19,19H5V5h14V19z"/>
+                    </svg>
+                    <span>Preferences</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="toolbar">
+            <div class="toolbar-title">Project Aurora</div>
+            <div class="toolbar-actions">
+                <button class="tool-button" data-modal="document">
+                    <svg class="button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M18,20H6V4h7v5h5V20z M13,15v2h-2v-2H13z M17,11v2H7v-2H17z M13,11v2h-2v-2H13z M17,7v2H7V7H17z"/>
+                    </svg>
+                    New Document
+                </button>
+                <button class="tool-button" data-modal="video-call">
+                    <svg class="button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M17,10.5V7c0-0.6-0.4-1-1-1H4c-0.6,0-1,0.4-1,1v10c0,0.6,0.4,1,1,1h12c0.6,0,1-0.4,1-1v-3.5l4,4v-11L17,10.5z M14,8h1 v2h-1V8z M14,11h1v2h-1V11z"/>
+                    </svg>
+                    Start Call
+                </button>
+                <button class="tool-button" data-modal="schedule">
+                    <svg class="button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M19,4h-1V2h-2v2H8V2H6v2H5C3.9,4,3,4.9,3,6v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V6C21,4.9,20.1,4,19,4z M19,20H5V10h14 V20z M9,14H7v-2h2V14z M13,14h-2v-2h2V14z M17,14h-2v-2h2V14z M9,18H7v-2h2V18z M13,18h-2v-2h2V18z M17,18h-2v-2h2V18z"/>
+                    </svg>
+                    Schedule
+                </button>
+            </div>
+        </div>
+        
+        <div class="chat-area">
+            <div class="messages-container">
+                <!-- Messages will be dynamically added here -->
+            </div>
+            
+            <div class="side-panel">
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <svg class="panel-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M18,20H6V4h7v5h5V20z M17.2,12 c-0.3-0.1-0.6-0.1-0.9-0.2c0,0-0.1,0-0.1,0c-0.3-0.1-0.5-0.1-0.8-0.2c-0.5-0.1-1,0-1.5,0.2c-0.4,0.2-0.7,0.4-0.9,0.7 C13.4,12.3,13.3,12.5,13.3,12.8c0,0.6,0.3,1.2,0.9,1.8v0c0.7,0.6,1.2,1.3,1.4,2c0.2,0.3,0.2,0.6,0.2,0.9v0c0.1,0.4-0.1,0.8-0.4,1 c-0.3,0.3-0.7,0.4-1.1,0.4c-0.9,0-1.5-0.3-1.9-0.8c-0.3-0.4-0.6-0.9-0.8-1.5l-0.9-0.3c0.1,0.3,0.2,0.7,0.3,1 c0.2,0.5,0.5,1.1,0.9,1.5c0.4,0.5,1.1,0.9,1.9,1.2c0.8,0.3,1.6,0.4,2.4,0.4c0.5,0,1-0.1,1.5-0.2c0.5-0.1,0.9-0.3,1.3-0.6 c0.3-0.3,0.6-0.7,0.8-1.1c0.2-0.4,0.3-0.9,0.3-1.3c0-0.7-0.2-1.2-0.5-1.7c-0.3-0.5-0.8-1-1.5-1.5V12z M16,12.2 c0.5,0.2,0.9,0.5,1.2,0.8c0.3,0.3,0.4,0.7,0.4,1.1c0,0.3-0.1,0.6-0.3,0.9c-0.2,0.2-0.5,0.4-0.8,0.5c-0.6,0.2-1.3,0.1-1.8-0.3 c-0.2-0.2-0.4-0.4-0.6-0.6c0,0,0-0.1,0-0.1c-0.5-0.7-0.8-1.2-0.8-1.6c0-0.4,0.4-0.8,0.8-0.8c0.3,0,0.5,0.1,0.7,0.3 C15.4,12.1,15.7,12.2,16,12.2z"/>
+                        </svg>
+                        Shared Files
+                    </div>
+                    <div class="file-list">
+                        <!-- Files will be dynamically added here -->
+                    </div>
+                </div>
+                
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <svg class="panel-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M19,3h-1V1h-2v2H8V1H6v2H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V5C21,3.9,20.1,3,19,3z M19,19H5V9h14V19z M9,13H7v2h2V13z M9,17H7v2h2V17z M13,13h-2v2h2V13z M17,13h-2v2h2V13z M13,17h-2v2h2V17z M17,17h-2v2h2V17z"/>
+                        </svg>
+                        Upcoming Events
+                    </div>
+                    <div class="calendar-day"></div>
+                    <div class="calendar-date"></div>
+                    <div class="event-list">
+                        <div class="event-item">
+                            <div class="event-time">11:00 AM - 12:00 PM</div>
+                            <div class="event-title">Client Presentation Review</div>
+                        </div>
+                        <div class="event-item">
+                            <div class="event-time">3:00 PM - 4:00 PM</div>
+                            <div class="event-title">Team Sync Call</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel-section">
+                    <div class="panel-title">
+                        <svg class="panel-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,3c4.97,0,9,3.185,9,7.115c0,3.833-4.82,8.122-8.996,8.816L12,21v-1.068 c4.755-0.555,8.453-3.78,8.945-7.088c0.043-0.361,0.055-0.724,0.055-1.084C21,6.257,16.5,4,12,4C7.5,4,3,6.257,3,10.115 c0,0.36,0.011,0.723,0.055,1.084C3.547,14.547,7.245,17.772,12,18.327V19l-0.004-0.069C7.82,18.237,3,13.948,3,10.115 C3,6.185,7.03,3,12,3z M12,5c1.1,0,2,0.9,2,2s-0.9,2-2,2s-2-0.9-2-2S10.9,5,12,5z M7,9c1.1,0,2,0.9,2,2s-0.9,2-2,2 s-2-0.9-2-2S5.9,9,7,9z M17,9c1.1,0,2,0.9,2,2s-0.9,2-2,2s-2-0.9-2-2S15.9,9,17,9z"/>
+                        </svg>
+                        Collaborators
+                    </div>
+                    <div class="collaborator-list">
+                        <!-- Collaborators will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <div class="input-container">
+                <textarea class="message-input" placeholder="Type your message here..."></textarea>
+                <button class="send-button">
+                    <svg class="send-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M3.4,20.4l17.4-7.7c0.5-0.2,0.5-0.9,0-1.1L3.4,3.6c-0.5-0.2-1,0.2-0.9,0.8l2.4,6.8c0.1,0.3,0.3,0.5,0.6,0.5h7.4 c0.3,0,0.5,0.2,0.5,0.5v0c0,0.3-0.2,0.5-0.5,0.5H5.6c-0.3,0-0.5,0.2-0.6,0.5l-2.4,6.8C2.4,20.2,3,20.6,3.4,20.4z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal-overlay document">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">New Document</div>
+                <svg class="modal-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M19,6.4L17.6,5L12,10.6L6.4,5L5,6.4L10.6,12L5,17.6L6.4,19L12,13.4L17.6,19L19,17.6L13.4,12L19,6.4z"/>
+                </svg>
+            </div>
+            <div class="modal-content">
+                <div class="document-editor" contenteditable="true">
+                    <h1>Title</h1>
+                    <p>Start typing here...</p>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; margin-top: 1rem;">
+                    <button class="tool-button" style="width: auto;">
+                        <svg class="button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M17,3H5C3.9,3,3,3.9,3,5v14c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V7L17,3z M19,19H5V5h11.2L19,7.8V19z M12,17 c1.7,0,3-1.3,3-3s-1.3-3-3-3s-3,1.3-3,3S10.3,17,12,17z M8,10c0-0.6,0.4-1,1-1h6c0.6,0,1,0.4,1,1v1H8V10z"/>
+                        </svg>
+                        Save Document
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay video-call">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Video Call</div>
+                <svg class="modal-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M19,6.4L17.6,5L12,10.6L6.4,5L5,6.4L10.6,12L5,17.6L6.4,19L12,13.4L17.6,19L19,17.6L13.4,12L19,6.4z"/>
+                </svg>
+            </div>
+            <div class="modal-content">
+                <div class="video-call-container">
+                    <div class="video-participant">
+                        <img src="https://placehold.co/600x400" alt="Video feed of your webcam showing your face" />
+                        <div class="participant-info">
+                            <div class="participant-avatar"></div>
+                            <div>You</div>
+                        </div>
+                    </div>
+                    <div class="video-participant">
+                        <img src="https://placehold.co/600x400" alt="Video feed of Alex Johnson on the call" />
+                        <div class="participant-info">
+                            <div class="participant-avatar"></div>
+                            <div>Alex Johnson</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="call-controls">
+                    <div class="call-button button-mute">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,2C6.5,2,2,6.5,2,12s4.5,10,10,10s10-4.5,10-10S17.5,2,12,2z M12,20c-4.4,0-8-3.6-8-8s3.6-8,8-8s8,3.6,8,8 S16.4,20,12,20z M15.5,12c0,1.9-1.6,3.5-3.5,3.5S8.5,13.9,8.5,12H7c0,2.8,2.2,5,5,5s5-2.2,5-5H15.5z"/>
+                        </svg>
+                    </div>
+                    <div class="call-button button-end">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,2C6.5,2,2,6.5,2,12s4.5,10,10,10s10-4.5,10-10S17.5,2,12,2z M16,15.6L15.6,16L12,12.4L8.4,16L8,15.6L11.6,12L8,8.4 L8.4,8L12,11.6L15.6,8L16,8.4L12.4,12L16,15.6z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay schedule">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Schedule Meeting</div>
+                <svg class="modal-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M19,6.4L17.6,5L12,10.6L6.4,5L5,6.4L10.6,12L5,17.6L6.4,19L12,13.4L17.6,19L19,17.6L13.4,12L19,6.4z"/>
+                </svg>
+            </div>
+            <div class="modal-content">
+                <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Title</label>
+                        <input type="text" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem;" placeholder="Team Sync Call">
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Date</label>
+                            <input type="date" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Time</label>
+                            <input type="time" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem;">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Participants</label>
+                        <div style="border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem; min-height: 100px;">
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                <div style="background-color: rgba(74, 101, 246, 0.1); padding: 0.25rem 0.5rem; border-radius: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <div style="width: 20px; height: 20px; border-radius: 50%; background-color: var(--border);"></div>
+                                    <span>Alex Johnson</span>
+                                </div>
+                                <div style="background-color: rgba(74, 101, 246, 0.1); padding: 0.25rem 0.5rem; border-radius: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <div style="width: 20px; height: 20px; border-radius: 50%; background-color: var(--border);"></div>
+                                    <span>Maria Garcia</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Description</label>
+                        <textarea style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; min-height: 100px;" placeholder="Meeting agenda..."></textarea>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                    <button style="padding: 0.75rem 1.5rem; border: none; background-color: var(--background); border-radius: 0.5rem; cursor: pointer;">Cancel</button>
+                    <button class="tool-button" style="width: auto;">Schedule Meeting</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
