@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marketplace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="location">
+        <span class="pin">📍</span>
+        <span class="text">Downtown District · 2km</span>
+      </div>
+      <div class="actions">
+        <input class="search" placeholder="Search" />
+        <div class="icons">🔔 ⚙️ 🙂</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Trade within your community</h1>
+          <p>Buy, sell, or trade items with neighbors</p>
+          <button id="postItem">Post an item</button>
+        </div>
+      </section>
+
+      <section class="categories">
+        <h2>Popular Categories</h2>
+        <div id="categoryGrid" class="category-grid"></div>
+      </section>
+
+      <section class="listings">
+        <h2>Nearby Listings</h2>
+        <div id="listingList" class="listing-list"></div>
+      </section>
+
+      <section class="map-placeholder">
+        <h2>Items Near You</h2>
+        <div class="map-box">Loading local map...</div>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <button>Home</button>
+      <button>Explore</button>
+      <button class="primary">＋</button>
+      <button>Messages</button>
+      <button>Profile</button>
+    </nav>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+  </html>
+
