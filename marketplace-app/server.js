@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import jwt from 'jsonwebtoken';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -81,4 +82,20 @@ const port = process.env.PORT || 3000;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
 });
+
+// --- Simple auth (demo only) ---
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+const USERS = [
+  { id: 'u1', name: 'Demo User', email: 'demo@example.com', password: 'password123' }
+];
+
+app.post('/api/login', (req, res) => {
+  const { email, password } = req.body || {};
+  if (!email || !password) return res.status(400).json({ error: 'Email and password are required' });
+  const user = USERS.find(u => u.email === email && u.password === password);
+  if (!user) return res.status(401).json({ error: 'Invalid credentials' });
+  const token = jwt.sign({ sub: user.id, name: user.name, email: user.email }, JWT_SECRET, { expiresIn: '2h' });
+  res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
+});
+
 

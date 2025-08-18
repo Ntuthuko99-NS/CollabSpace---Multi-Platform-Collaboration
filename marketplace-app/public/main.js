@@ -1,6 +1,12 @@
 const categoryGrid = document.getElementById('categoryGrid');
 const listingList = document.getElementById('listingList');
 
+// Redirect to login if no token present
+const token = localStorage.getItem('auth_token');
+if (!token) {
+  window.location.href = '/login.html';
+}
+
 async function fetchJson(url){
   const res = await fetch(url);
   if(!res.ok) throw new Error(`Failed to fetch ${url}`);
