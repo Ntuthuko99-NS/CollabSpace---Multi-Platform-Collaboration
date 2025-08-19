@@ -1,0 +1,19 @@
+import jwt from 'jsonwebtoken';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+
+export function authenticate(req, res, next){
+  const header = req.headers['authorization'] || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if(!token) return res.status(401).json({ error: 'Missing bearer token' });
+  try{
+    const payload = jwt.verify(token, JWT_SECRET);
+    req.user = { id: payload.sub, name: payload.name, email: payload.email };
+    next();
+  }catch(err){
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+}
+
+export const jwtSecret = JWT_SECRET;
+
