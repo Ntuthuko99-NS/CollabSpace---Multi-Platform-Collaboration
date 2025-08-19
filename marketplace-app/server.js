@@ -3,6 +3,8 @@ import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import jwt from 'jsonwebtoken';
+import timeRecordsRouter from './routes/timeRecords.js';
+import { authenticate, jwtSecret } from './lib/auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -78,13 +80,16 @@ app.get('/api/listings', (req, res) => {
   res.json({ listings: result });
 });
 
+// --- Time Records API ---
+app.use('/api/time-records', timeRecordsRouter);
+
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
 });
 
 // --- Simple auth (demo only) ---
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+const JWT_SECRET = jwtSecret;
 const USERS = [
   { id: 'u1', name: 'Demo User', email: 'demo@example.com', password: 'password123' }
 ];
